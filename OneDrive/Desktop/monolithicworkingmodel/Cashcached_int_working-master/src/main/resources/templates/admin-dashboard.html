@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="context-path" content="/fd-simulator">
+    <title>Admin Dashboard - Fixed Deposit Simulator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: fadeIn 0.5s ease-out;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Admin Geometric Shapes */
+        .geo-diamond {
+            position: fixed;
+            width: 180px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.08);
+            top: 15%;
+            right: 8%;
+            transform: rotate(45deg);
+            animation: rotate 18s linear infinite;
+            z-index: 0;
+        }
+        
+        .geo-hexagon {
+            position: fixed;
+            width: 140px;
+            height: 161px;
+            background: rgba(255, 255, 255, 0.06);
+            bottom: 20%;
+            left: 10%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation: float 14s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        .geo-circle-admin {
+            position: fixed;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent);
+            border-radius: 50%;
+            top: 50%;
+            right: 15%;
+            animation: float 16s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            animation: slideInLeft 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin: 8px 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .main-content {
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out;
+            background: rgba(245, 247, 250, 0.95);
+            min-height: 100vh;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            animation: slideInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        .stat-card .card-body {
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .btn-action {
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 2px solid #dee2e6;
+            border-radius: 20px 20px 0 0 !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Geometric Shapes -->
+    <div class="geo-diamond"></div>
+    <div class="geo-hexagon"></div>
+    <div class="geo-circle-admin"></div>
+    
+    <div class="container-fluid" style="position: relative; z-index: 1;">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="p-3">
+                    <h4><i class="fas fa-university"></i> FD Admin</h4>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('users')">
+                        <i class="fas fa-users"></i> Users
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('fixed-deposits')">
+                        <i class="fas fa-piggy-bank"></i> Fixed Deposits
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('audit-logs')">
+                        <i class="fas fa-history"></i> Audit Logs
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('products')">
+                        <i class="fas fa-box"></i> FD Products
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Logout Button -->
+                <button class="btn btn-outline-danger logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+
+                <!-- Dashboard Section -->
+                <div id="dashboard-section">
+                    <h2 class="mb-4">Admin Dashboard</h2>
+                    
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="totalUsers">-</div>
+                                    <div>Total Users</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="totalCustomers">-</div>
+                                    <div>Customers</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="totalFDs">-</div>
+                                    <div>Fixed Deposits</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="totalAmount">-</div>
+                                    <div>Total Amount (₹)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Charts -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-line"></i> FD Growth Trend</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="fdGrowthChart" height="250"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-pie"></i> FD Status Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="fdStatusChart" height="250"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-bar"></i> Product Popularity</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="productPopularityChart" height="250"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-chart-area"></i> Monthly Revenue</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="revenueChart" height="250"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-clock"></i> Recent Activity</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentActivity">
+                                <p class="text-muted">Loading recent activity...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <div id="users-section" style="display: none;">
+                    <h2 class="mb-4">User Management</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="usersTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Role</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center">Loading...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fixed Deposits Section -->
+                <div id="fixed-deposits-section" style="display: none;">
+                    <h2 class="mb-4">Fixed Deposits Management</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="fdsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Customer</th>
+                                            <th>Amount</th>
+                                            <th>Rate</th>
+                                            <th>Tenure</th>
+                                            <th>Status</th>
+                                            <th>Maturity Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fdsTableBody">
+                                        <tr>
+                                            <td colspan="8" class="text-center">Loading...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Logs Section -->
+                <div id="audit-logs-section" style="display: none;">
+                    <h2 class="mb-4">Audit Logs</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="auditTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>User</th>
+                                            <th>Action</th>
+                                            <th>Entity</th>
+                                            <th>Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="auditTableBody">
+                                        <tr>
+                                            <td colspan="5" class="text-center">Loading...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FD Products Section -->
+                <div id="products-section" style="display: none;">
+                    <h2 class="mb-4">FD Product Management</h2>
+                    
+                    <div class="mb-3">
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-plus"></i> Add New Product
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="productsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Product Name</th>
+                                            <th>Description</th>
+                                            <th>Amount Range</th>
+                                            <th>Tenure Range</th>
+                                            <th>Interest Rate</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="productsTableBody">
+                                        <tr>
+                                            <td colspan="8" class="text-center">Loading...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalTitle">Add FD Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Product Name *</label>
+                                <input type="text" class="form-control" id="productName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Interest Rate (%) *</label>
+                                <input type="number" step="0.01" class="form-control" id="interestRate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="description" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Minimum Amount (₹) *</label>
+                                <input type="number" class="form-control" id="minAmount" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Maximum Amount (₹) *</label>
+                                <input type="number" class="form-control" id="maxAmount" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Minimum Tenure (Months) *</label>
+                                <input type="number" class="form-control" id="minTenure" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Maximum Tenure (Months) *</label>
+                                <input type="number" class="form-control" id="maxTenure" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select class="form-control" id="isActive">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Users Modal -->
+    <div class="modal fade" id="productUsersModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Product Users</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productUsersTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="/fd-simulator/js/auth.js"></script>
+    <script>
+        let currentUser = null;
+        
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const role = localStorage.getItem('userRole');
+            
+            if (!token || role !== 'ADMIN') {
+                const base = window.__FD_CONTEXT__ || '';
+                window.location.href = base + '/login';
+                return false;
+            }
+            
+            currentUser = {
+                token: token,
+                role: role,
+                username: localStorage.getItem('username')
+            };
+            
+            return true;
+        }
+        
+        // API helper (JWT auto-injected by auth.js)
+        function apiCall(url, options = {}) {
+            return apiFetch(url, options);
+        }
+        
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remove active class from nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Add active class to clicked nav link
+            event.target.classList.add('active');
+            
+            // Load data for the section
+            switch(sectionName) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'users':
+                    loadUsersData();
+                    break;
+                case 'fixed-deposits':
+                    loadFDsData();
+                    break;
+                case 'products':
+                    loadProductsData();
+                    break;
+                case 'audit-logs':
+                    loadAuditLogsData();
+                    break;
+            }
+        }
+        
+        // Load dashboard data
+        function loadDashboardData() {
+            apiCall('/api/admin/dashboard/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalUsers').textContent = data.totalUsers || 0;
+                    document.getElementById('totalCustomers').textContent = data.totalCustomers || 0;
+                    document.getElementById('totalFDs').textContent = data.totalFixedDeposits || 0;
+                    document.getElementById('totalAmount').textContent = 
+                        data.totalAmount ? '₹' + data.totalAmount.toLocaleString() : '₹0';
+                    
+                    // Load charts
+                    loadAnalyticsCharts();
+                })
+                .catch(error => {
+                    console.error('Error loading dashboard data:', error);
+                });
+        }
+        
+        // Load analytics charts
+        function loadAnalyticsCharts() {
+            // FD Growth Trend Chart
+            const fdGrowthCtx = document.getElementById('fdGrowthChart').getContext('2d');
+            new Chart(fdGrowthCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'FDs Created',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: 'rgb(102, 126, 234)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            
+            // FD Status Distribution Chart
+            const fdStatusCtx = document.getElementById('fdStatusChart').getContext('2d');
+            new Chart(fdStatusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Matured', 'Closed'],
+                    datasets: [{
+                        data: [65, 25, 10],
+                        backgroundColor: [
+                            'rgb(102, 126, 234)',
+                            'rgb(118, 75, 162)',
+                            'rgb(255, 99, 132)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'right' }
+                    }
+                }
+            });
+            
+            // Product Popularity Chart
+            const productPopCtx = document.getElementById('productPopularityChart').getContext('2d');
+            new Chart(productPopCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['CashCached Senior', 'CashCached Flexi', 'CashCached Premium', 'CashCached Youth'],
+                    datasets: [{
+                        label: 'Number of FDs',
+                        data: [45, 32, 28, 15],
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(255, 99, 132, 0.8)',
+                            'rgba(54, 162, 235, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            
+            // Monthly Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue (₹ Lakhs)',
+                        data: [45, 52, 48, 65, 59, 80],
+                        borderColor: 'rgb(118, 75, 162)',
+                        backgroundColor: 'rgba(118, 75, 162, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+        
+        // Load users data
+        function loadUsersData() {
+            apiCall('/api/admin/users')
+                .then(response => response.json())
+                .then(users => {
+                    const tbody = document.getElementById('usersTableBody');
+                    tbody.innerHTML = '';
+                    
+                    users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${user.id}</td>
+                            <td>${user.username}</td>
+                            <td>${user.email}</td>
+                            <td>${user.phoneNumber || '-'}</td>
+                            <td><span class="badge bg-${user.role === 'ADMIN' ? 'danger' : 'primary'}">${user.role}</span></td>
+                            <td><span class="badge bg-${user.enabled ? 'success' : 'secondary'}">${user.enabled ? 'Active' : 'Inactive'}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary btn-action" onclick="editUser(${user.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger btn-action" onclick="deleteUser(${user.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading users:', error);
+                });
+        }
+        
+        // Load FDs data
+        function loadFDsData() {
+            apiCall('/api/admin/fixed-deposits')
+                .then(response => response.json())
+                .then(fds => {
+                    const tbody = document.getElementById('fdsTableBody');
+                    tbody.innerHTML = '';
+                    
+                    fds.forEach(fd => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${fd.id}</td>
+                            <td>${fd.user.username}</td>
+                            <td>₹${fd.principalAmount.toLocaleString()}</td>
+                            <td>${fd.interestRate}%</td>
+                            <td>${fd.tenureInMonths} months</td>
+                            <td><span class="badge bg-${getStatusColor(fd.status)}">${fd.status}</span></td>
+                            <td>${new Date(fd.maturityDate).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-warning btn-action" onclick="updateFDStatus(${fd.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger btn-action" onclick="closeFD(${fd.id})">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading FDs:', error);
+                });
+        }
+        
+        // Load audit logs data
+        function loadAuditLogsData() {
+            apiCall('/api/admin/audit-logs?size=50')
+                .then(response => response.json())
+                .then(data => {
+                    const tbody = document.getElementById('auditTableBody');
+                    tbody.innerHTML = '';
+                    
+                    data.content.forEach(log => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${new Date(log.timestamp).toLocaleString()}</td>
+                            <td>${log.user.username}</td>
+                            <td><span class="badge bg-info">${log.action}</span></td>
+                            <td>${log.entityType}</td>
+                            <td>${log.oldValues || '-'}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading audit logs:', error);
+                });
+        }
+        
+        // Helper functions
+        function getStatusColor(status) {
+            switch(status) {
+                case 'ACTIVE': return 'success';
+                case 'MATURED': return 'primary';
+                case 'PREMATURE_CLOSED': return 'warning';
+                case 'CANCELLED': return 'danger';
+                default: return 'secondary';
+            }
+        }
+        
+        function editUser(userId) {
+            alert('Edit user functionality would be implemented here');
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                apiCall(`/api/admin/users/${userId}`, { method: 'DELETE' })
+                    .then(response => {
+                        if (response.ok) {
+                            loadUsersData();
+                            alert('User deleted successfully');
+                        } else {
+                            alert('Error deleting user');
+                        }
+                    });
+            }
+        }
+        
+        function updateFDStatus(fdId) {
+            const newStatus = prompt('Enter new status (ACTIVE, MATURED, PREMATURE_CLOSED, CANCELLED):');
+            if (newStatus) {
+                apiCall(`/api/admin/fixed-deposits/${fdId}/status?status=${newStatus}`, { method: 'PUT' })
+                    .then(response => {
+                        if (response.ok) {
+                            loadFDsData();
+                            alert('Status updated successfully');
+                        } else {
+                            alert('Error updating status');
+                        }
+                    });
+            }
+        }
+        
+        function closeFD(fdId) {
+            if (confirm('Are you sure you want to close this Fixed Deposit?')) {
+                apiCall(`/api/admin/fixed-deposits/${fdId}/close`, { method: 'POST' })
+                    .then(response => {
+                        if (response.ok) {
+                            loadFDsData();
+                            alert('Fixed Deposit closed successfully');
+                        } else {
+                            alert('Error closing Fixed Deposit');
+                        }
+                    });
+            }
+        }
+        
+        // Product Management Functions
+        function loadProductsData() {
+            apiCall('/api/admin/products')
+                .then(response => response.json())
+                .then(products => {
+                    const tbody = document.getElementById('productsTableBody');
+                    tbody.innerHTML = '';
+                    
+                    if (products.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="8" class="text-center">No products found</td></tr>';
+                        return;
+                    }
+                    
+                    products.forEach(product => {
+                        const row = `
+                            <tr>
+                                <td>${product.id}</td>
+                                <td>${product.productName}</td>
+                                <td>${product.description || '-'}</td>
+                                <td>₹${product.minAmount.toLocaleString()} - ₹${product.maxAmount.toLocaleString()}</td>
+                                <td>${product.minTenureMonths} - ${product.maxTenureMonths} months</td>
+                                <td>${product.interestRate}%</td>
+                                <td>
+                                    <span class="badge ${product.isActive ? 'bg-success' : 'bg-secondary'}">
+                                        ${product.isActive ? 'Active' : 'Inactive'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-info btn-action" onclick="viewProductUsers(${product.id})">
+                                        <i class="fas fa-users"></i> Users
+                                    </button>
+                                    <button class="btn btn-sm btn-warning btn-action" onclick="editProduct(${product.id})">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-danger btn-action" onclick="deleteProduct(${product.id})">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading products:', error);
+                    document.getElementById('productsTableBody').innerHTML = 
+                        '<tr><td colspan="8" class="text-center text-danger">Error loading products</td></tr>';
+                });
+        }
+        
+        function showAddProductModal() {
+            document.getElementById('productModalTitle').textContent = 'Add FD Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            const modal = new bootstrap.Modal(document.getElementById('productModal'));
+            modal.show();
+        }
+        
+        function editProduct(productId) {
+            apiCall(`/api/admin/products/${productId}`)
+                .then(response => response.json())
+                .then(product => {
+                    document.getElementById('productModalTitle').textContent = 'Edit FD Product';
+                    document.getElementById('productId').value = product.id;
+                    document.getElementById('productName').value = product.productName;
+                    document.getElementById('description').value = product.description || '';
+                    document.getElementById('minAmount').value = product.minAmount;
+                    document.getElementById('maxAmount').value = product.maxAmount;
+                    document.getElementById('minTenure').value = product.minTenureMonths;
+                    document.getElementById('maxTenure').value = product.maxTenureMonths;
+                    document.getElementById('interestRate').value = product.interestRate;
+                    document.getElementById('isActive').value = product.isActive.toString();
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('productModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading product:', error);
+                    alert('Error loading product details');
+                });
+        }
+        
+        function saveProduct() {
+            const productId = document.getElementById('productId').value;
+            const productData = {
+                productName: document.getElementById('productName').value,
+                description: document.getElementById('description').value,
+                minAmount: parseFloat(document.getElementById('minAmount').value),
+                maxAmount: parseFloat(document.getElementById('maxAmount').value),
+                minTenureMonths: parseInt(document.getElementById('minTenure').value),
+                maxTenureMonths: parseInt(document.getElementById('maxTenure').value),
+                interestRate: parseFloat(document.getElementById('interestRate').value),
+                isActive: document.getElementById('isActive').value === 'true'
+            };
+            
+            const url = productId ? `/api/admin/products/${productId}` : '/api/admin/products';
+            const method = productId ? 'PUT' : 'POST';
+            
+            apiCall(url, {
+                method: method,
+                body: JSON.stringify(productData)
+            })
+            .then(response => {
+                if (response.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
+                    loadProductsData();
+                    alert('Product saved successfully');
+                } else {
+                    return response.text().then(text => {
+                        throw new Error(text || 'Error saving product');
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error saving product:', error);
+                alert('Error saving product: ' + error.message);
+            });
+        }
+        
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                apiCall(`/api/admin/products/${productId}`, { method: 'DELETE' })
+                    .then(response => {
+                        if (response.ok) {
+                            loadProductsData();
+                            alert('Product deleted successfully');
+                        } else {
+                            alert('Error deleting product');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error deleting product:', error);
+                        alert('Error deleting product');
+                    });
+            }
+        }
+        
+        function viewProductUsers(productId) {
+            apiCall(`/api/admin/products/${productId}/users`)
+                .then(response => response.json())
+                .then(users => {
+                    const tbody = document.getElementById('productUsersTableBody');
+                    tbody.innerHTML = '';
+                    
+                    if (users.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center">No users found for this product</td></tr>';
+                    } else {
+                        users.forEach(user => {
+                            const row = `
+                                <tr>
+                                    <td>${user.id}</td>
+                                    <td>${user.username}</td>
+                                    <td>${user.email}</td>
+                                    <td>${user.phoneNumber || '-'}</td>
+                                </tr>
+                            `;
+                            tbody.innerHTML += row;
+                        });
+                    }
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('productUsersModal'));
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading product users:', error);
+                    alert('Error loading product users');
+                });
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('username');
+            const base = window.__FD_CONTEXT__ || '';
+            window.location.href = base + '/login';
+        }
+        
+        // Initialize
+        if (checkAuth()) {
+            loadDashboardData();
+        }
+    </script>
+</body>
+</html>

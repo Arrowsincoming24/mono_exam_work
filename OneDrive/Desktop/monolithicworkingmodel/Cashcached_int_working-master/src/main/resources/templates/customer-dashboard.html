@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="context-path" content="/fd-simulator">
+    <title>Customer Dashboard - Fixed Deposit Simulator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: fadeIn 0.5s ease-out;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Floating Geometric Shapes */
+        .geo-circle-1 {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent);
+            border-radius: 50%;
+            top: -150px;
+            right: 10%;
+            animation: float 10s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        .geo-circle-2 {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent);
+            border-radius: 50%;
+            bottom: 10%;
+            left: 5%;
+            animation: float 12s ease-in-out infinite;
+            z-index: 0;
+        }
+        
+        .geo-square {
+            position: fixed;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            top: 40%;
+            right: 5%;
+            animation: rotate 20s linear infinite;
+            border-radius: 20px;
+            z-index: 0;
+        }
+        
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            animation: slideInLeft 0.6s ease-out;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin: 8px 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar .nav-link.active {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .main-content {
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out;
+            background: rgba(245, 247, 250, 0.95);
+            min-height: 100vh;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            animation: slideInUp 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        .stat-card .card-body {
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .table {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .btn-action {
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+        
+        .language-currency-selector {
+            position: fixed;
+            top: 20px;
+            right: 140px;
+            z-index: 1000;
+        }
+        
+        .language-currency-selector .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .language-currency-selector .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .fd-calculator {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.5);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 2px solid #dee2e6;
+            border-radius: 20px 20px 0 0 !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Geometric Shapes -->
+    <div class="geo-circle-1"></div>
+    <div class="geo-circle-2"></div>
+    <div class="geo-square"></div>
+    
+    <div class="container-fluid" style="position: relative; z-index: 1;">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="p-3">
+                    <h4><i class="fas fa-user"></i> <span data-i18n="app.title">FD Customer</span></h4>
+                </div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i> <span data-i18n="app.dashboard">Dashboard</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('my-fds')">
+                        <i class="fas fa-piggy-bank"></i> <span data-i18n="app.fixed.deposits">My Fixed Deposits</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('products')">
+                        <i class="fas fa-box"></i> <span data-i18n="app.products">Available Products</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('calculator')">
+                        <i class="fas fa-calculator"></i> <span data-i18n="fd.calculate">Calculator</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('settings')">
+                        <i class="fas fa-cog"></i> <span data-i18n="app.settings">Settings</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Language and Currency Selector -->
+                <div class="language-currency-selector">
+                    <div class="btn-group" role="group">
+                        <select class="form-select form-select-sm" id="languageSelect" onchange="changeLanguage()">
+                            <option value="en">English</option>
+                            <option value="ja">日本語</option>
+                        </select>
+                        <select class="form-select form-select-sm" id="currencySelect" onchange="changeCurrency()">
+                            <option value="USD">USD ($)</option>
+                            <option value="INR">INR (₹)</option>
+                            <option value="KWD">KWD (د.ك)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Logout Button -->
+                <button class="btn btn-outline-danger logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> <span data-i18n="app.logout">Logout</span>
+                </button>
+
+                <!-- Dashboard Section -->
+                <div id="dashboard-section">
+                    <h2 class="mb-4" data-i18n="app.dashboard">Dashboard</h2>
+                    
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="totalFDs">-</div>
+                                    <div data-i18n="dashboard.total.fixed.deposits">Total Fixed Deposits</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="activeFDs">-</div>
+                                    <div data-i18n="dashboard.active.fixed.deposits">Active Fixed Deposits</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="maturedFDs">-</div>
+                                    <div data-i18n="status.matured">Matured</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-number" id="totalAmount">-</div>
+                                    <div data-i18n="dashboard.total.amount">Total Amount</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-plus"></i> <span data-i18n="fd.create">Create Fixed Deposit</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-primary w-100" onclick="showCreateFDModal()">
+                                        <i class="fas fa-plus"></i> <span data-i18n="fd.create">Create New FD</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-calculator"></i> <span data-i18n="fd.calculate">FD Calculator</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-success w-100" onclick="showCalculator()">
+                                        <i class="fas fa-calculator"></i> <span data-i18n="fd.calculate">Calculate Returns</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Fixed Deposits -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-clock"></i> <span data-i18n="dashboard.recent.activity">Recent Fixed Deposits</span></h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="recentFDsTable">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="fd.principal.amount">Amount</th>
+                                            <th data-i18n="fd.interest.rate">Rate</th>
+                                            <th data-i18n="fd.tenure">Tenure</th>
+                                            <th data-i18n="fd.status">Status</th>
+                                            <th data-i18n="fd.maturity.date">Maturity Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentFDsTableBody">
+                                        <tr>
+                                            <td colspan="5" class="text-center" data-i18n="common.loading">Loading...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Fixed Deposits Section -->
+                <div id="my-fds-section" style="display: none;">
+                    <h2 class="mb-4" data-i18n="app.fixed.deposits">My Fixed Deposits</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="fdsTable">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="fd.principal.amount">Amount</th>
+                                            <th data-i18n="fd.interest.rate">Rate</th>
+                                            <th data-i18n="fd.tenure">Tenure</th>
+                                            <th data-i18n="fd.maturity.amount">Maturity Amount</th>
+                                            <th data-i18n="fd.status">Status</th>
+                                            <th data-i18n="fd.maturity.date">Maturity Date</th>
+                                            <th data-i18n="fd.actions">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fdsTableBody">
+                                        <tr>
+                                            <td colspan="7" class="text-center" data-i18n="common.loading">Loading...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Products Section -->
+                <div id="products-section" style="display: none;">
+                    <h2 class="mb-4"><i class="fas fa-box"></i> Available FD Products</h2>
+                    <div class="row" id="productsGrid">
+                        <div class="col-12 text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculator Section -->
+                <div id="calculator-section" style="display: none;">
+                    <h2 class="mb-4" data-i18n="fd.calculate">FD Calculator</h2>
+                    <div class="card fd-calculator">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="calcPrincipal" class="form-label" data-i18n="fd.principal.amount">Principal Amount</label>
+                                        <input type="number" class="form-control" id="calcPrincipal" step="0.01" min="1000">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="calcRate" class="form-label" data-i18n="fd.interest.rate">Interest Rate (%)</label>
+                                        <input type="number" class="form-control" id="calcRate" step="0.01" min="0">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="calcTenure" class="form-label" data-i18n="fd.tenure">Tenure (Months)</label>
+                                        <input type="number" class="form-control" id="calcTenure" min="1">
+                                    </div>
+                                    <button class="btn btn-light" onclick="calculateFD()">
+                                        <i class="fas fa-calculator"></i> <span data-i18n="fd.calculate">Calculate</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="result-display">
+                                        <h5 data-i18n="fd.maturity.amount">Maturity Amount</h5>
+                                        <div class="result-amount" id="calcMaturityAmount">-</div>
+                                        <h5 data-i18n="fd.interest.amount">Interest Amount</h5>
+                                        <div class="result-amount" id="calcInterestAmount">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div id="settings-section" style="display: none;">
+                    <h2 class="mb-4" data-i18n="app.settings">Settings</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <form id="settingsForm">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="settingsCurrency" class="form-label" data-i18n="currency.usd">Preferred Currency</label>
+                                            <select class="form-select" id="settingsCurrency">
+                                                <option value="USD">USD - US Dollar</option>
+                                                <option value="INR">INR - Indian Rupee</option>
+                                                <option value="KWD">KWD - Kuwaiti Dinar</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="settingsLanguage" class="form-label" data-i18n="language.english">Preferred Language</label>
+                                            <select class="form-select" id="settingsLanguage">
+                                                <option value="en">English</option>
+                                                <option value="ja">日本語</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-primary" onclick="saveSettings()">
+                                    <i class="fas fa-save"></i> <span data-i18n="common.save">Save Settings</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create FD Modal -->
+    <div class="modal fade" id="createFDModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" data-i18n="fd.create">Create Fixed Deposit</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createFDForm">
+                        <div class="mb-3">
+                            <label for="fdPrincipal" class="form-label" data-i18n="fd.principal.amount">Principal Amount</label>
+                            <input type="number" class="form-control" id="fdPrincipal" step="0.01" min="1000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fdRate" class="form-label" data-i18n="fd.interest.rate">Interest Rate (%)</label>
+                            <input type="number" class="form-control" id="fdRate" step="0.01" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fdTenure" class="form-label" data-i18n="fd.tenure">Tenure (Months)</label>
+                            <input type="number" class="form-control" id="fdTenure" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="fdCurrency" class="form-label" data-i18n="currency.usd">Currency</label>
+                            <select class="form-select" id="fdCurrency">
+                                <option value="USD">USD - US Dollar</option>
+                                <option value="INR">INR - Indian Rupee</option>
+                                <option value="KWD">KWD - Kuwaiti Dinar</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="common.cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createFD()" data-i18n="fd.create">Create FD</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="/fd-simulator/js/auth.js"></script>
+    <script>
+        const BASE_URL = '/fd-simulator';
+        let currentUser = null;
+        let currentCurrency = 'USD';
+        let currentLanguage = 'en';
+        let messages = {};
+        
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const role = localStorage.getItem('userRole');
+            
+            if (!token || (role !== 'CUSTOMER' && role !== 'ADMIN')) {
+                // No token found - redirect to login immediately
+                alert('Please login to access the dashboard');
+                const base = window.__FD_CONTEXT__ || '/fd-simulator';
+                window.location.href = base + '/login';
+                return false;
+            }
+            
+            currentUser = {
+                token: token,
+                role: role,
+                username: localStorage.getItem('username')
+            };
+            
+            return true;
+        }
+        
+        // Load messages based on language
+        function loadMessages(lang) {
+            const messageKeys = [
+                'app.title', 'app.dashboard', 'app.fixed.deposits', 'app.settings', 'app.logout',
+                'dashboard.total.fixed.deposits', 'dashboard.active.fixed.deposits', 'dashboard.total.amount',
+                'fd.create', 'fd.calculate', 'fd.principal.amount', 'fd.interest.rate', 'fd.tenure',
+                'fd.maturity.amount', 'fd.interest.amount', 'fd.status', 'fd.maturity.date', 'fd.actions',
+                'status.matured', 'common.loading', 'common.save', 'common.cancel'
+            ];
+            
+            // For demo purposes, we'll use hardcoded messages
+            // In a real application, these would be loaded from the server
+            if (lang === 'ja') {
+                messages = {
+                    'app.title': '定期預金シミュレーター',
+                    'app.dashboard': 'ダッシュボード',
+                    'app.fixed.deposits': '定期預金',
+                    'app.settings': '設定',
+                    'app.logout': 'ログアウト',
+                    'dashboard.total.fixed.deposits': '定期預金総数',
+                    'dashboard.active.fixed.deposits': 'アクティブな定期預金',
+                    'dashboard.total.amount': '総額',
+                    'fd.create': '定期預金を作成',
+                    'fd.calculate': '計算',
+                    'fd.principal.amount': '元本',
+                    'fd.interest.rate': '金利（%）',
+                    'fd.tenure': '期間（月）',
+                    'fd.maturity.amount': '満期金額',
+                    'fd.interest.amount': '利息',
+                    'fd.status': 'ステータス',
+                    'fd.maturity.date': '満期日',
+                    'fd.actions': 'アクション',
+                    'status.matured': '満期',
+                    'common.loading': '読み込み中...',
+                    'common.save': '保存',
+                    'common.cancel': 'キャンセル'
+                };
+            } else {
+                messages = {
+                    'app.title': 'FD Customer',
+                    'app.dashboard': 'Dashboard',
+                    'app.fixed.deposits': 'Fixed Deposits',
+                    'app.settings': 'Settings',
+                    'app.logout': 'Logout',
+                    'dashboard.total.fixed.deposits': 'Total Fixed Deposits',
+                    'dashboard.active.fixed.deposits': 'Active Fixed Deposits',
+                    'dashboard.total.amount': 'Total Amount',
+                    'fd.create': 'Create Fixed Deposit',
+                    'fd.calculate': 'Calculate',
+                    'fd.principal.amount': 'Principal Amount',
+                    'fd.interest.rate': 'Interest Rate (%)',
+                    'fd.tenure': 'Tenure (Months)',
+                    'fd.maturity.amount': 'Maturity Amount',
+                    'fd.interest.amount': 'Interest Amount',
+                    'fd.status': 'Status',
+                    'fd.maturity.date': 'Maturity Date',
+                    'fd.actions': 'Actions',
+                    'status.matured': 'Matured',
+                    'common.loading': 'Loading...',
+                    'common.save': 'Save',
+                    'common.cancel': 'Cancel'
+                };
+            }
+        }
+        
+        // Update UI with current language
+        function updateUI() {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (messages[key]) {
+                    element.textContent = messages[key];
+                }
+            });
+        }
+        
+        // Change language
+        function changeLanguage() {
+            currentLanguage = document.getElementById('languageSelect').value;
+            loadMessages(currentLanguage);
+            updateUI();
+            loadDashboardData();
+        }
+        
+        // Change currency
+        function changeCurrency() {
+            currentCurrency = document.getElementById('currencySelect').value;
+            loadDashboardData();
+        }
+        
+        // API helper
+        function apiCall(url, options = {}) {
+            return apiFetch(url, options);
+        }
+        
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remove active class from nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            
+            // Add active class to clicked nav link
+            event.target.classList.add('active');
+            
+            // Load data for the section
+            switch(sectionName) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'my-fds':
+                    loadFDsData();
+                    break;
+                case 'products':
+                    loadProducts();
+                    break;
+                case 'calculator':
+                    showCalculator();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+            }
+        }
+        
+        // Load dashboard data
+        function loadDashboardData() {
+            apiCall('/api/customer/dashboard/stats')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('totalFDs').textContent = data.totalFixedDeposits || 0;
+                    document.getElementById('activeFDs').textContent = data.activeFixedDeposits || 0;
+                    document.getElementById('maturedFDs').textContent = data.maturedFixedDeposits || 0;
+                    
+                    // Format amount based on current currency
+                    const amount = data.totalActiveAmount || 0;
+                    document.getElementById('totalAmount').textContent = formatAmount(amount, currentCurrency);
+                    
+                    loadRecentFDs();
+                })
+                .catch(error => {
+                    console.error('Error loading dashboard data:', error);
+                    // Set default values on error
+                    document.getElementById('totalFDs').textContent = '0';
+                    document.getElementById('activeFDs').textContent = '0';
+                    document.getElementById('maturedFDs').textContent = '0';
+                    document.getElementById('totalAmount').textContent = formatAmount(0, currentCurrency);
+                });
+        }
+        
+        // Load recent FDs
+        function loadRecentFDs() {
+            apiCall('/api/customer/fixed-deposits')
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response.json();
+                })
+                .then(fds => {
+                    const tbody = document.getElementById('recentFDsTableBody');
+                    tbody.innerHTML = '';
+                    
+                    if (!fds || fds.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center">No fixed deposits found</td></tr>';
+                        return;
+                    }
+                    
+                    // Show only first 5 FDs
+                    fds.slice(0, 5).forEach(fd => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${formatAmount(fd.principalAmount, fd.currency)}</td>
+                            <td>${fd.interestRate}%</td>
+                            <td>${fd.tenureInMonths} months</td>
+                            <td><span class="badge bg-${getStatusColor(fd.status)}">${fd.status}</span></td>
+                            <td>${new Date(fd.maturityDate).toLocaleDateString()}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading recent FDs:', error);
+                    const tbody = document.getElementById('recentFDsTableBody');
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Error loading FDs</td></tr>';
+                });
+        }
+        
+        // Load FDs data
+        function loadFDsData() {
+            apiCall('/api/customer/fixed-deposits')
+                .then(response => response.json())
+                .then(fds => {
+                    const tbody = document.getElementById('fdsTableBody');
+                    tbody.innerHTML = '';
+                    
+                    fds.forEach(fd => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${formatAmount(fd.principalAmount, fd.currency)}</td>
+                            <td>${fd.interestRate}%</td>
+                            <td>${fd.tenureInMonths} months</td>
+                            <td>${formatAmount(fd.maturityAmount, fd.currency)}</td>
+                            <td><span class="badge bg-${getStatusColor(fd.status)}">${fd.status}</span></td>
+                            <td>${new Date(fd.maturityDate).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger btn-action" onclick="closeFD(${fd.id})">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading FDs:', error);
+                });
+        }
+        
+        // Show calculator
+        function showCalculator() {
+            // Calculator is already shown when section is displayed
+        }
+        
+        // Load available products
+        function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '<div class="col-12 text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+            
+            fetch(BASE_URL + '/api/public/products/active', {
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return response.json();
+                })
+                .then(products => {
+                    grid.innerHTML = '';
+                    
+                    if (!products || products.length === 0) {
+                        grid.innerHTML = '<div class="col-12"><p class="text-center">No products available</p></div>';
+                        return;
+                    }
+                    
+                    products.forEach(product => {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-6 col-lg-4 mb-4';
+                        col.innerHTML = `
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">${product.productName}</h5>
+                                    <p class="card-text text-muted">${product.description || ''}</p>
+                                    <div class="mb-2">
+                                        <strong>Interest Rate:</strong> <span class="text-primary">${product.interestRate}% p.a.</span>
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong>Amount Range:</strong> ${formatAmount(product.minAmount, currentCurrency)} - ${formatAmount(product.maxAmount, currentCurrency)}
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Tenure:</strong> ${product.minTenureMonths} - ${product.maxTenureMonths} months
+                                    </div>
+                                    <button class="btn btn-primary w-100" onclick="openCalculatorWithProduct(${product.id})">
+                                        <i class="fas fa-calculator"></i> Calculate Returns
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(col);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading products:', error);
+                    document.getElementById('productsGrid').innerHTML = 
+                        '<div class="col-12"><p class="text-center text-danger">Error loading products</p></div>';
+                });
+        }
+        
+        // Open calculator with pre-selected product
+        function openCalculatorWithProduct(productId) {
+            // Navigate to FD calculator page
+            window.location.href = BASE_URL + '/fd-calculator';
+        }
+        
+        // Calculate FD
+        function calculateFD() {
+            const principal = parseFloat(document.getElementById('calcPrincipal').value);
+            const rate = parseFloat(document.getElementById('calcRate').value);
+            const tenure = parseInt(document.getElementById('calcTenure').value);
+            
+            if (!principal || !rate || !tenure) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const requestData = {
+                principalAmount: principal,
+                interestRate: rate,
+                tenureInMonths: tenure
+            };
+            
+            apiCall('/api/customer/calculate', {
+                method: 'POST',
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('calcMaturityAmount').textContent = formatAmount(data.maturityAmount, currentCurrency);
+                document.getElementById('calcInterestAmount').textContent = formatAmount(data.interestAmount, currentCurrency);
+            })
+            .catch(error => {
+                console.error('Error calculating FD:', error);
+            });
+        }
+        
+        // Show create FD modal
+        function showCreateFDModal() {
+            const modal = new bootstrap.Modal(document.getElementById('createFDModal'));
+            modal.show();
+        }
+        
+        // Create FD
+        function createFD() {
+            const principal = parseFloat(document.getElementById('fdPrincipal').value);
+            const rate = parseFloat(document.getElementById('fdRate').value);
+            const tenure = parseInt(document.getElementById('fdTenure').value);
+            const currency = document.getElementById('fdCurrency').value;
+            
+            if (!principal || !rate || !tenure) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const requestData = {
+                principalAmount: principal,
+                interestRate: rate,
+                tenureInMonths: tenure,
+                currency: currency
+            };
+            
+            apiCall('/api/customer/fixed-deposits', {
+                method: 'POST',
+                body: JSON.stringify(requestData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Fixed Deposit created successfully!');
+                bootstrap.Modal.getInstance(document.getElementById('createFDModal')).hide();
+                loadDashboardData();
+            })
+            .catch(error => {
+                console.error('Error creating FD:', error);
+                alert('Error creating Fixed Deposit');
+            });
+        }
+        
+        // Close FD
+        function closeFD(fdId) {
+            if (confirm('Are you sure you want to close this Fixed Deposit?')) {
+                apiCall(`/api/customer/fixed-deposits/${fdId}/close`, { method: 'POST' })
+                    .then(response => {
+                        if (response.ok) {
+                            loadFDsData();
+                            alert('Fixed Deposit closed successfully');
+                        } else {
+                            alert('Error closing Fixed Deposit');
+                        }
+                    });
+            }
+        }
+        
+        // Load settings
+        function loadSettings() {
+            // Load user preferences
+            document.getElementById('settingsCurrency').value = currentCurrency;
+            document.getElementById('settingsLanguage').value = currentLanguage;
+        }
+        
+        // Save settings
+        function saveSettings() {
+            const currency = document.getElementById('settingsCurrency').value;
+            const language = document.getElementById('settingsLanguage').value;
+            
+            // Update current settings
+            currentCurrency = currency;
+            currentLanguage = language;
+            
+            // Update selectors
+            document.getElementById('currencySelect').value = currency;
+            document.getElementById('languageSelect').value = language;
+            
+            // Update UI
+            loadMessages(language);
+            updateUI();
+            
+            alert('Settings saved successfully!');
+        }
+        
+        // Helper functions
+        function getStatusColor(status) {
+            switch(status) {
+                case 'ACTIVE': return 'success';
+                case 'MATURED': return 'primary';
+                case 'PREMATURE_CLOSED': return 'warning';
+                case 'CANCELLED': return 'danger';
+                default: return 'secondary';
+            }
+        }
+        
+        function formatAmount(amount, currency) {
+            const currencySymbols = {
+                'USD': '$',
+                'INR': '₹',
+                'KWD': 'د.ك'
+            };
+            
+            const decimalPlaces = currency === 'KWD' ? 3 : 2;
+            const symbol = currencySymbols[currency] || '$';
+            
+            return symbol + parseFloat(amount).toFixed(decimalPlaces);
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('username');
+            const base = window.__FD_CONTEXT__ || '';
+            window.location.href = base + '/login';
+        }
+        
+        // Initialize
+        if (checkAuth()) {
+            loadMessages(currentLanguage);
+            updateUI();
+            loadDashboardData();
+        }
+    </script>
+</body>
+</html>

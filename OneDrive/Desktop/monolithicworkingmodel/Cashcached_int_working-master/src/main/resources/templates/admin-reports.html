@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - CashCached Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #1a1f3a;
+            min-height: 100vh;
+            color: white;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .report-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .report-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .report-icon.blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .report-icon.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .report-icon.orange { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .report-icon.purple { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .report-icon.red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .report-icon.cyan { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+
+        .report-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .report-card p {
+            opacity: 0.8;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .btn-generate {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-generate:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .summary-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .summary-section h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #6366f1;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-file-alt"></i> Reports Center</h1>
+            <a href="/fd-simulator/admin/dashboard" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <div class="summary-section">
+            <h2>Summary Report</h2>
+            <div class="summary-grid" id="summaryGrid">
+                <div class="summary-item">
+                    <div class="summary-value">-</div>
+                    <div class="summary-label">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="reports-grid">
+            <div class="report-card">
+                <div class="report-icon blue">
+                    <i class="fas fa-file-csv"></i>
+                </div>
+                <h3>FD Summary Report</h3>
+                <p>Complete summary of all fixed deposits including status, amounts, and maturity dates</p>
+                <button class="btn-generate" onclick="generateFDReport()">
+                    <i class="fas fa-download"></i> Generate CSV
+                </button>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon green">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Customer Report</h3>
+                <p>Detailed customer list with their FD holdings and total investments</p>
+                <button class="btn-generate" onclick="generateCustomerReport()">
+                    <i class="fas fa-download"></i> Generate CSV
+                </button>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon orange">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3>Product Performance</h3>
+                <p>Analysis of product popularity and revenue generation</p>
+                <button class="btn-generate" onclick="generateProductReport()">
+                    <i class="fas fa-download"></i> Generate CSV
+                </button>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon purple">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>Maturity Schedule</h3>
+                <p>Upcoming FD maturities for the next 30, 60, and 90 days</p>
+                <button class="btn-generate" onclick="generateMaturityReport()">
+                    <i class="fas fa-download"></i> Generate CSV
+                </button>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon red">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3>Audit Log Report</h3>
+                <p>Complete audit trail of all system activities and user actions</p>
+                <button class="btn-generate" onclick="generateAuditReport()">
+                    <i class="fas fa-download"></i> Generate CSV
+                </button>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon cyan">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <h3>Revenue Report</h3>
+                <p>Interest paid, revenue generated, and financial overview</p>
+                <button class="btn-generate" onclick="generateRevenueReport()">
+                    <i class="fas fa-download"></i> Generate CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const API_BASE = '/fd-simulator/api/admin';
+
+        async function loadSummary() {
+            try {
+                const response = await fetch(`${API_BASE}/batch/summary-report`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                const summaryGrid = document.getElementById('summaryGrid');
+                summaryGrid.innerHTML = Object.entries(data).map(([key, value]) => `
+                    <div class="summary-item">
+                        <div class="summary-value">${typeof value === 'number' ? value.toLocaleString() : value}</div>
+                        <div class="summary-label">${formatKey(key)}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+
+        function formatKey(key) {
+            return key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+        }
+
+        async function generateFDReport() {
+            try {
+                const response = await fetch(`${API_BASE}/fixed-deposits`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const fds = await response.json();
+
+                const csv = convertToCSV(fds, ['fdNumber', 'principalAmount', 'interestRate', 'tenureInMonths', 'maturityAmount', 'status', 'maturityDate']);
+                downloadCSV(csv, 'fd-report.csv');
+            } catch (error) {
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        async function generateCustomerReport() {
+            try {
+                const response = await fetch(`${API_BASE}/users/customers`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const customers = await response.json();
+
+                const csv = convertToCSV(customers, ['username', 'email', 'fullName', 'phoneNumber', 'createdAt']);
+                downloadCSV(csv, 'customer-report.csv');
+            } catch (error) {
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        async function generateProductReport() {
+            try {
+                const response = await fetch(`${API_BASE}/products`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const products = await response.json();
+
+                const csv = convertToCSV(products, ['productName', 'productCode', 'interestRate', 'minAmount', 'maxAmount', 'minTenureMonths', 'maxTenureMonths', 'status']);
+                downloadCSV(csv, 'product-report.csv');
+            } catch (error) {
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        async function generateMaturityReport() {
+            try {
+                const response = await fetch(`${API_BASE}/batch/nearing-maturity?days=90`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const fds = await response.json();
+
+                const csv = convertToCSV(fds, ['fdNumber', 'principalAmount', 'maturityAmount', 'maturityDate', 'status']);
+                downloadCSV(csv, 'maturity-schedule.csv');
+            } catch (error) {
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        async function generateAuditReport() {
+            try {
+                const response = await fetch(`${API_BASE}/audit-logs?page=0&size=1000`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                const logs = data.content || [];
+
+                const csv = convertToCSV(logs, ['action', 'entityType', 'entityId', 'timestamp', 'ipAddress']);
+                downloadCSV(csv, 'audit-log.csv');
+            } catch (error) {
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        async function generateRevenueReport() {
+            try {
+                const response = await fetch(`${API_BASE}/batch/summary-report`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                const csv = Object.entries(data).map(([key, value]) => `${key},${value}`).join('\n');
+                downloadCSV('Key,Value\n' + csv, 'revenue-report.csv');
+            } catch (error) {
+                alert('Error generating report: ' + error.message);
+            }
+        }
+
+        function convertToCSV(data, fields) {
+            if (!data || data.length === 0) return '';
+
+            const headers = fields.join(',');
+            const rows = data.map(item => 
+                fields.map(field => {
+                    let value = item[field];
+                    if (value === null || value === undefined) value = '';
+                    if (typeof value === 'string' && value.includes(',')) value = `"${value}"`;
+                    return value;
+                }).join(',')
+            );
+
+            return headers + '\n' + rows.join('\n');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            alert('Report downloaded successfully!');
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!token) {
+                window.location.href = '/fd-simulator/login';
+                return;
+            }
+            loadSummary();
+        });
+    </script>
+</body>
+</html>
