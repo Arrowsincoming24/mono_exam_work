@@ -85,4 +85,9 @@ public class WebController {
     public String fdCalculator() {
         return "fd-calculator-premium";
     }
+    
+    @GetMapping("/er-diagram")
+    public String erDiagram() {
+        return "er-diagram";
+    }
 }

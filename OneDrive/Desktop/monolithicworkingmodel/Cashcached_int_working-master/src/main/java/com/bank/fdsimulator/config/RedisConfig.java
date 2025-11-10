@@ -1,9 +1,12 @@
 package com.bank.fdsimulator.config;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -21,6 +24,7 @@ import java.time.Duration;
 public class RedisConfig {
 
     @Bean
+    @ConditionalOnProperty(name = "spring.data.redis.enabled", havingValue = "true", matchIfMissing = false)
     public JedisConnectionFactory redisConnectionFactory() {
         RedisStandaloneConfiguration config = new RedisStandaloneConfiguration();
         config.setHostName("localhost");
@@ -29,6 +33,7 @@ public class RedisConfig {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "spring.data.redis.enabled", havingValue = "true", matchIfMissing = false)
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
@@ -41,7 +46,9 @@ public class RedisConfig {
     }
 
     @Bean
-    public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    @Primary
+    @ConditionalOnProperty(name = "spring.data.redis.enabled", havingValue = "true", matchIfMissing = false)
+    public CacheManager redisCacheManager(RedisConnectionFactory connectionFactory) {
         RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
                 .entryTtl(Duration.ofHours(1))
                 .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
@@ -55,6 +62,20 @@ public class RedisConfig {
                 .withCacheConfiguration("reports", config.entryTtl(Duration.ofMinutes(30)))
                 .withCacheConfiguration("activeProducts", config.entryTtl(Duration.ofHours(1)))
                 .withCacheConfiguration("customers", config.entryTtl(Duration.ofMinutes(30)))
+                .withCacheConfiguration("fixedDeposits", config.entryTtl(Duration.ofMinutes(15)))
                 .build();
+    }
+    
+    /**
+     * Fallback to in-memory cache when Redis is not available
+     */
+    @Bean
+    @Primary
+    @ConditionalOnProperty(name = "spring.data.redis.enabled", havingValue = "false", matchIfMissing = true)
+    public CacheManager inMemoryCacheManager() {
+        return new ConcurrentMapCacheManager(
+            "customers", "fixedDeposits", "products", 
+            "productDetails", "reports", "activeProducts"
+        );
     }
 }

@@ -100,6 +100,38 @@
             cursor: pointer;
         }
 
+        /* Language/Currency Controls */
+        .lang-curr-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .lang-btn, .curr-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .lang-btn:hover, .curr-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .lang-btn.active, .curr-btn.active {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            border-color: transparent;
+            color: white;
+        }
+
         /* Main Container */
         .container-fluid {
             max-width: 1400px;
@@ -536,14 +568,23 @@
                 <span style="background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">CASHCACHED</span>
             </div>
             <ul class="nav-menu">
-                <li><a href="#dashboard" class="active">Dashboard</a></li>
-                <li><a href="#products">Products</a></li>
-                <li><a href="#my-fds">My FDs</a></li>
-                <li><a href="#calculator">Calculator</a></li>
+                <li><a href="#dashboard" class="active" data-i18n="dashboard">Dashboard</a></li>
+                <li><a href="#products" data-i18n="products">Products</a></li>
+                <li><a href="#my-fds" data-i18n="myFDs">My FDs</a></li>
+                <li><a href="#calculator" data-i18n="calculator">Calculator</a></li>
             </ul>
             <div class="user-section">
+                <!-- Language/Currency Selectors -->
+                <div class="lang-curr-controls">
+                    <button class="lang-btn active" onclick="changeLanguage('en')">🇬🇧 EN</button>
+                    <button class="lang-btn" onclick="changeLanguage('ja')">🇯🇵 JA</button>
+                    <button class="curr-btn active" onclick="changeCurrency('USD')">USD</button>
+                    <button class="curr-btn" onclick="changeCurrency('INR')">INR</button>
+                    <button class="curr-btn" onclick="changeCurrency('KWD')">KWD</button>
+                    <button class="curr-btn" onclick="changeCurrency('JPY')">JPY</button>
+                </div>
                 <button class="btn-details" onclick="logout()">
-                    <i class="fas fa-sign-out-alt"></i> Logout
+                    <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span>
                 </button>
                 <div class="user-avatar" id="userAvatar">C</div>
             </div>
@@ -555,24 +596,24 @@
         <!-- Hero Section -->
         <div class="hero-section" id="dashboard">
             <div class="hero-content">
-                <h1 class="hero-title">Welcome back! 👋</h1>
-                <p class="hero-subtitle">Manage your fixed deposits and grow your wealth</p>
+                <h1 class="hero-title"><span data-i18n="welcomeBack">Welcome back!</span> 👋</h1>
+                <p class="hero-subtitle" data-i18n="manageSubtitle">Manage your fixed deposits and grow your wealth</p>
                 <div class="hero-stats">
                     <div class="hero-stat">
                         <div class="hero-stat-value" id="totalFDs">0</div>
-                        <div class="hero-stat-label">Total FDs</div>
+                        <div class="hero-stat-label" data-i18n="totalFDs">Total FDs</div>
                     </div>
                     <div class="hero-stat">
                         <div class="hero-stat-value" id="activeFDs">0</div>
-                        <div class="hero-stat-label">Active FDs</div>
+                        <div class="hero-stat-label" data-i18n="activeFDs">Active FDs</div>
                     </div>
                     <div class="hero-stat">
                         <div class="hero-stat-value" id="totalInvestment">₹0</div>
-                        <div class="hero-stat-label">Total Investment</div>
+                        <div class="hero-stat-label" data-i18n="totalInvestment">Total Investment</div>
                     </div>
                     <div class="hero-stat">
                         <div class="hero-stat-value" id="maturedFDs">0</div>
-                        <div class="hero-stat-label">Matured FDs</div>
+                        <div class="hero-stat-label" data-i18n="maturedFDs">Matured FDs</div>
                     </div>
                 </div>
             </div>
@@ -581,7 +622,7 @@
         <!-- Available Products -->
         <section id="products">
             <h2 class="section-title">
-                <i class="fas fa-box"></i> Available Products
+                <i class="fas fa-box"></i> <span data-i18n="availableProducts">Available Products</span>
             </h2>
             <div class="products-grid" id="productsGrid">
                 <!-- Products will be loaded here -->
@@ -591,7 +632,7 @@
         <!-- My FDs -->
         <section id="my-fds">
             <h2 class="section-title">
-                <i class="fas fa-file-invoice-dollar"></i> My Fixed Deposits
+                <i class="fas fa-file-invoice-dollar"></i> <span data-i18n="myFixedDeposits">My Fixed Deposits</span>
             </h2>
             <div class="my-fds-grid" id="myFDsGrid">
                 <!-- FDs will be loaded here -->
@@ -601,7 +642,7 @@
         <!-- Calculator -->
         <section id="calculator" style="margin-top: 40px;">
             <h2 class="section-title">
-                <i class="fas fa-calculator"></i> FD Calculator
+                <i class="fas fa-calculator"></i> <span data-i18n="fdCalculator">FD Calculator</span>
             </h2>
             <div class="calculator-card">
                 <div class="row">
@@ -948,6 +989,74 @@
                 }
             });
         });
+
+        // Translation support
+        const translations = {
+            en: {
+                dashboard: 'Dashboard',
+                products: 'Products',
+                myFDs: 'My FDs',
+                calculator: 'Calculator',
+                logout: 'Logout',
+                welcomeBack: 'Welcome back!',
+                manageSubtitle: 'Manage your fixed deposits and grow your wealth',
+                totalFDs: 'Total FDs',
+                activeFDs: 'Active FDs',
+                totalInvestment: 'Total Investment',
+                maturedFDs: 'Matured FDs',
+                availableProducts: 'Available Products',
+                myFixedDeposits: 'My Fixed Deposits',
+                fdCalculator: 'FD Calculator'
+            },
+            ja: {
+                dashboard: 'ダッシュボード',
+                products: '商品',
+                myFDs: 'マイFD',
+                calculator: '計算機',
+                logout: 'ログアウト',
+                welcomeBack: 'おかえりなさい!',
+                manageSubtitle: '定期預金を管理して資産を増やしましょう',
+                totalFDs: '総FD数',
+                activeFDs: 'アクティブFD',
+                totalInvestment: '総投資額',
+                maturedFDs: '満期FD',
+                availableProducts: '利用可能な商品',
+                myFixedDeposits: '私の定期預金',
+                fdCalculator: 'FD計算機'
+            }
+        };
+
+        let currentLanguage = 'en';
+        let currentCurrency = 'USD';
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update button states
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`button[onclick="changeLanguage('${lang}')"]`).classList.add('active');
+            
+            // Apply translations
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+        }
+
+        function changeCurrency(curr) {
+            currentCurrency = curr;
+            
+            // Update button states
+            document.querySelectorAll('.curr-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`button[onclick="changeCurrency('${curr}')"]`).classList.add('active');
+            
+            // Reload data with new currency
+            loadStats();
+            loadProducts();
+            loadMyFDs();
+        }
 
         // Load data on page load
         document.addEventListener('DOMContentLoaded', () => {

@@ -55,7 +55,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(authz -> authz
                 // Public pages and resources
-                .requestMatchers("/", "/login", "/register", "/cashcached", "/fd-calculator").permitAll()
+                .requestMatchers("/", "/login", "/register", "/cashcached", "/fd-calculator", "/er-diagram").permitAll()
                 // API endpoints
                 .requestMatchers("/api/auth/**", "/api/public/**").permitAll()
                 // OAuth2

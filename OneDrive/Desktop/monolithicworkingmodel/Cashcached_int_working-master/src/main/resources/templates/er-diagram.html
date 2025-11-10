@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ER Diagram - CashCached</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1f3a 0%, #2d3561 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .diagram-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+        }
+
+        .er-diagram {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre;
+            color: #e2e8f0;
+        }
+
+        .table-name {
+            color: #06b6d4;
+            font-weight: bold;
+        }
+
+        .field-name {
+            color: #10b981;
+        }
+
+        .data-type {
+            color: #f59e0b;
+        }
+
+        .constraint {
+            color: #ef4444;
+        }
+
+        .relationship {
+            color: #8b5cf6;
+        }
+
+        .legend {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <a href="javascript:history.back()" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Admin
+    </a>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-project-diagram"></i> Database ER Diagram</h1>
+            <p>CashCached Fixed Deposit Simulator - Database Schema</p>
+        </div>
+
+        <div class="diagram-container">
+            <div class="er-diagram">
+<span class="table-name">┌─────────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="table-name">│                                    USERS                                        │</span>
+<span class="table-name">├─────────────────────────────────────────────────────────────────────────────────┤</span>
+<span class="field-name">│ id                    </span><span class="data-type">BIGINT PK AI                                        </span>│
+<span class="field-name">│ username              </span><span class="data-type">VARCHAR UNIQUE                                      </span>│
+<span class="field-name">│ email                 </span><span class="data-type">VARCHAR UNIQUE                                      </span>│
+<span class="field-name">│ phone_number          </span><span class="data-type">VARCHAR                                             </span>│
+<span class="field-name">│ password              </span><span class="data-type">VARCHAR (BCrypt)                                    </span>│
+<span class="field-name">│ role                  </span><span class="data-type">VARCHAR (CUSTOMER, ADMIN)                          </span>│
+<span class="field-name">│ enabled               </span><span class="data-type">BOOLEAN                                             </span>│
+<span class="field-name">│ account_non_expired   </span><span class="data-type">BOOLEAN                                             </span>│
+<span class="field-name">│ account_non_locked    </span><span class="data-type">BOOLEAN                                             </span>│
+<span class="field-name">│ credentials_non_expired</span><span class="data-type">BOOLEAN                                            </span>│
+<span class="field-name">│ google_id             </span><span class="data-type">VARCHAR                                             </span>│
+<span class="field-name">│ profile_picture       </span><span class="data-type">VARCHAR                                             </span>│
+<span class="field-name">│ preferred_currency    </span><span class="data-type">VARCHAR (USD, INR, KWD, JPY)                       </span>│
+<span class="field-name">│ preferred_language    </span><span class="data-type">VARCHAR (EN, JA)                                    </span>│
+<span class="field-name">│ created_at            </span><span class="data-type">DATETIME                                            </span>│
+<span class="field-name">│ updated_at            </span><span class="data-type">DATETIME                                            </span>│
+<span class="table-name">└─────────────────────────────────────────────────────────────────────────────────┘</span>
+                                        <span class="relationship">│</span>
+                                        <span class="relationship">│ 1:N</span>
+                                        <span class="relationship">▼</span>
+<span class="table-name">┌─────────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="table-name">│                               FIXED_DEPOSITS                                    │</span>
+<span class="table-name">├─────────────────────────────────────────────────────────────────────────────────┤</span>
+<span class="field-name">│ id                    </span><span class="data-type">BIGINT PK AI                                        </span>│
+<span class="field-name">│ user_id               </span><span class="constraint">BIGINT FK                                           </span>│
+<span class="field-name">│ product_id            </span><span class="constraint">BIGINT FK                                           </span>│
+<span class="field-name">│ principal_amount      </span><span class="data-type">DECIMAL(15,2)                                       </span>│
+<span class="field-name">│ interest_rate         </span><span class="data-type">DECIMAL(5,2)                                        </span>│
+<span class="field-name">│ tenure_in_months      </span><span class="data-type">INT                                                 </span>│
+<span class="field-name">│ status                </span><span class="data-type">VARCHAR (ACTIVE, MATURED, CLOSED)                  </span>│
+<span class="field-name">│ currency              </span><span class="data-type">VARCHAR (USD, INR, KWD, JPY)                       </span>│
+<span class="field-name">│ interest_amount       </span><span class="data-type">DECIMAL(15,2)                                       </span>│
+<span class="field-name">│ maturity_amount       </span><span class="data-type">DECIMAL(15,2)                                       </span>│
+<span class="field-name">│ start_date            </span><span class="data-type">DATETIME                                            </span>│
+<span class="field-name">│ maturity_date         </span><span class="data-type">DATETIME                                            </span>│
+<span class="field-name">│ created_date          </span><span class="data-type">DATETIME                                            </span>│
+<span class="field-name">│ updated_at            </span><span class="data-type">DATETIME                                            </span>│
+<span class="table-name">└─────────────────────────────────────────────────────────────────────────────────┘</span>
+                                        <span class="relationship">│</span>
+                                        <span class="relationship">│ N:1</span>
+                                        <span class="relationship">▼</span>
+<span class="table-name">┌─────────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="table-name">│                                FD_PRODUCTS                                      │</span>
+<span class="table-name">├─────────────────────────────────────────────────────────────────────────────────┤</span>
+<span class="field-name">│ id                    </span><span class="data-type">BIGINT PK AI                                        </span>│
+<span class="field-name">│ product_code          </span><span class="data-type">VARCHAR UNIQUE                                      </span>│
+<span class="field-name">│ product_name          </span><span class="data-type">VARCHAR                                             </span>│
+<span class="field-name">│ description           </span><span class="data-type">TEXT                                                </span>│
+<span class="field-name">│ status                </span><span class="data-type">VARCHAR (ACTIVE, INACTIVE)                         </span>│
+<span class="field-name">│ currency              </span><span class="data-type">VARCHAR (USD, INR, KWD, JPY)                       </span>│
+<span class="field-name">│ interest_rate         </span><span class="data-type">DECIMAL(5,2)                                        </span>│
+<span class="field-name">│ min_amount            </span><span class="data-type">DECIMAL(15,2)                                       </span>│
+<span class="field-name">│ max_amount            </span><span class="data-type">DECIMAL(15,2)                                       </span>│
+<span class="field-name">│ min_tenure_months     </span><span class="data-type">INT                                                 </span>│
+<span class="field-name">│ max_tenure_months     </span><span class="data-type">INT                                                 </span>│
+<span class="field-name">│ is_active             </span><span class="data-type">BOOLEAN                                             </span>│
+<span class="field-name">│ created_at            </span><span class="data-type">DATETIME                                            </span>│
+<span class="field-name">│ updated_at            </span><span class="data-type">DATETIME                                            </span>│
+<span class="table-name">└─────────────────────────────────────────────────────────────────────────────────┘</span>
+
+<span class="table-name">┌─────────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="table-name">│                                AUDIT_LOGS                                       │</span>
+<span class="table-name">├─────────────────────────────────────────────────────────────────────────────────┤</span>
+<span class="field-name">│ id                    </span><span class="data-type">BIGINT PK AI                                        </span>│
+<span class="field-name">│ user_id               </span><span class="constraint">BIGINT FK                                           </span>│
+<span class="field-name">│ action                </span><span class="data-type">VARCHAR                                             </span>│
+<span class="field-name">│ entity_type           </span><span class="data-type">VARCHAR                                             </span>│
+<span class="field-name">│ entity_id             </span><span class="data-type">BIGINT                                              </span>│
+<span class="field-name">│ old_value             </span><span class="data-type">TEXT                                                </span>│
+<span class="field-name">│ new_value             </span><span class="data-type">TEXT                                                </span>│
+<span class="field-name">│ ip_address            </span><span class="data-type">VARCHAR                                             </span>│
+<span class="table-name">└─────────────────────────────────────────────────────────────────────────────────┘</span>
+
+<span class="table-name">┌─────────────────────────────────────────────────────────────────────────────────┐</span>
+<span class="table-name">│                                RATE_MATRIX                                      │</span>
+<span class="table-name">├─────────────────────────────────────────────────────────────────────────────────┤</span>
+<span class="field-name">│ id                    </span><span class="data-type">BIGINT PK AI                                        </span>│
+<span class="field-name">│ product_id            </span><span class="constraint">BIGINT FK                                           </span>│
+<span class="field-name">│ customer_type         </span><span class="data-type">VARCHAR (REGULAR, SENIOR, EMPLOYEE)                </span>│
+<span class="field-name">│ term_from_days        </span><span class="data-type">INT                                                 </span>│
+<span class="field-name">│ term_to_days          </span><span class="data-type">INT                                                 </span>│
+<span class="field-name">│ interest_rate         </span><span class="data-type">DECIMAL(5,2)                                        </span>│
+<span class="field-name">│ effective_from        </span><span class="data-type">DATE                                                </span>│
+<span class="field-name">│ effective_to          </span><span class="data-type">DATE                                                </span>│
+<span class="table-name">└─────────────────────────────────────────────────────────────────────────────────┘</span>
+
+<span class="relationship">RELATIONSHIPS:</span>
+<span class="relationship">• users (1) ←→ (N) fixed_deposits</span>
+<span class="relationship">• fd_products (1) ←→ (N) fixed_deposits</span>
+<span class="relationship">• users (1) ←→ (N) audit_logs</span>
+<span class="relationship">• fd_products (1) ←→ (N) rate_matrix</span>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color table-name" style="background: #06b6d4;"></div>
+                    <span>Table Names</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color field-name" style="background: #10b981;"></div>
+                    <span>Field Names</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color data-type" style="background: #f59e0b;"></div>
+                    <span>Data Types</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color constraint" style="background: #ef4444;"></div>
+                    <span>Foreign Keys</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color relationship" style="background: #8b5cf6;"></div>
+                    <span>Relationships</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

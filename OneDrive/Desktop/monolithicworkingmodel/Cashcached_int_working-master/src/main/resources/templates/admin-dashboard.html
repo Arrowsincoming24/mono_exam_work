@@ -293,6 +293,9 @@
                     <a class="nav-link" href="#" onclick="showSection('products')">
                         <i class="fas fa-box"></i> FD Products
                     </a>
+                    <a class="nav-link" href="#" onclick="showSection('er-diagram')">
+                        <i class="fas fa-project-diagram"></i> ER Diagram
+                    </a>
                 </nav>
             </div>
 
@@ -525,6 +528,181 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ER Diagram Section -->
+                <div id="er-diagram-section" style="display: none;">
+                    <h2 class="mb-4">Database Entity Relationship Diagram</h2>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-project-diagram"></i> FD Simulator Database Schema</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="er-diagram-container" style="overflow-x: auto; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                                <svg width="100%" height="800" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Define styles -->
+                                    <defs>
+                                        <style>
+                                            .entity-box { fill: #667eea; stroke: #764ba2; stroke-width: 2; }
+                                            .entity-text { fill: white; font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; }
+                                            .attribute-box { fill: #e9ecef; stroke: #6c757d; stroke-width: 1; }
+                                            .attribute-text { fill: #212529; font-family: Arial, sans-serif; font-size: 12px; }
+                                            .relationship-line { stroke: #28a745; stroke-width: 2; fill: none; }
+                                            .relationship-text { fill: #28a745; font-family: Arial, sans-serif; font-size: 11px; }
+                                        </style>
+                                    </defs>
+
+                                    <!-- User Entity -->
+                                    <rect class="entity-box" x="50" y="50" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="150" y="75" text-anchor="middle">users</text>
+                                    <rect class="attribute-box" x="50" y="90" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="107" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="50" y="115" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="132" text-anchor="middle">username (Unique)</text>
+                                    <rect class="attribute-box" x="50" y="140" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="157" text-anchor="middle">email (Unique)</text>
+                                    <rect class="attribute-box" x="50" y="165" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="182" text-anchor="middle">password</text>
+                                    <rect class="attribute-box" x="50" y="190" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="207" text-anchor="middle">role (ADMIN/CUSTOMER)</text>
+
+                                    <!-- FD Product Entity -->
+                                    <rect class="entity-box" x="450" y="50" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="550" y="75" text-anchor="middle">fd_products</text>
+                                    <rect class="attribute-box" x="450" y="90" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="107" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="450" y="115" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="132" text-anchor="middle">product_code (Unique)</text>
+                                    <rect class="attribute-box" x="450" y="140" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="157" text-anchor="middle">product_name (Unique)</text>
+                                    <rect class="attribute-box" x="450" y="165" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="182" text-anchor="middle">interest_rate</text>
+                                    <rect class="attribute-box" x="450" y="190" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="207" text-anchor="middle">min_amount, max_amount</text>
+                                    <rect class="attribute-box" x="450" y="215" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="232" text-anchor="middle">min_tenure, max_tenure</text>
+
+                                    <!-- Fixed Deposit Entity -->
+                                    <rect class="entity-box" x="850" y="50" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="950" y="75" text-anchor="middle">fixed_deposits</text>
+                                    <rect class="attribute-box" x="850" y="90" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="107" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="850" y="115" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="132" text-anchor="middle">user_id (FK)</text>
+                                    <rect class="attribute-box" x="850" y="140" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="157" text-anchor="middle">product_id (FK)</text>
+                                    <rect class="attribute-box" x="850" y="165" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="182" text-anchor="middle">principal_amount</text>
+                                    <rect class="attribute-box" x="850" y="190" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="207" text-anchor="middle">interest_rate</text>
+                                    <rect class="attribute-box" x="850" y="215" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="232" text-anchor="middle">tenure_in_months</text>
+                                    <rect class="attribute-box" x="850" y="240" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="257" text-anchor="middle">status (ACTIVE/MATURED)</text>
+
+                                    <!-- Audit Log Entity -->
+                                    <rect class="entity-box" x="50" y="350" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="150" y="375" text-anchor="middle">audit_logs</text>
+                                    <rect class="attribute-box" x="50" y="390" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="407" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="50" y="415" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="432" text-anchor="middle">user_id (FK)</text>
+                                    <rect class="attribute-box" x="50" y="440" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="457" text-anchor="middle">action</text>
+                                    <rect class="attribute-box" x="50" y="465" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="482" text-anchor="middle">entity_type</text>
+                                    <rect class="attribute-box" x="50" y="490" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="507" text-anchor="middle">entity_id</text>
+                                    <rect class="attribute-box" x="50" y="515" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="150" y="532" text-anchor="middle">timestamp</text>
+
+                                    <!-- Product Term Profile Entity -->
+                                    <rect class="entity-box" x="450" y="350" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="550" y="375" text-anchor="middle">product_term_profiles</text>
+                                    <rect class="attribute-box" x="450" y="390" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="407" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="450" y="415" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="432" text-anchor="middle">product_id (FK)</text>
+                                    <rect class="attribute-box" x="450" y="440" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="457" text-anchor="middle">tenure_months</text>
+                                    <rect class="attribute-box" x="450" y="465" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="482" text-anchor="middle">interest_rate</text>
+
+                                    <!-- Rate Matrix Entity -->
+                                    <rect class="entity-box" x="850" y="350" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="950" y="375" text-anchor="middle">rate_matrices</text>
+                                    <rect class="attribute-box" x="850" y="390" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="407" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="850" y="415" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="432" text-anchor="middle">product_id (FK)</text>
+                                    <rect class="attribute-box" x="850" y="440" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="457" text-anchor="middle">amount_range</text>
+                                    <rect class="attribute-box" x="850" y="465" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="950" y="482" text-anchor="middle">rate</text>
+
+                                    <!-- Business Rule Entity -->
+                                    <rect class="entity-box" x="450" y="550" width="200" height="40" rx="5"/>
+                                    <text class="entity-text" x="550" y="575" text-anchor="middle">business_rules</text>
+                                    <rect class="attribute-box" x="450" y="590" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="607" text-anchor="middle">id (PK)</text>
+                                    <rect class="attribute-box" x="450" y="615" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="632" text-anchor="middle">product_id (FK)</text>
+                                    <rect class="attribute-box" x="450" y="640" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="657" text-anchor="middle">rule_type</text>
+                                    <rect class="attribute-box" x="450" y="665" width="200" height="25" rx="3"/>
+                                    <text class="attribute-text" x="550" y="682" text-anchor="middle">rule_value</text>
+
+                                    <!-- Relationships -->
+                                    <!-- User to Fixed Deposit (1:N) -->
+                                    <line class="relationship-line" x1="250" y1="150" x2="850" y2="150"/>
+                                    <text class="relationship-text" x="550" y="145" text-anchor="middle">1:N</text>
+                                    
+                                    <!-- FD Product to Fixed Deposit (1:N) -->
+                                    <line class="relationship-line" x1="650" y1="150" x2="850" y2="150"/>
+                                    
+                                    <!-- User to Audit Log (1:N) -->
+                                    <line class="relationship-line" x1="150" y1="250" x2="150" y2="350"/>
+                                    <text class="relationship-text" x="160" y="300" text-anchor="middle">1:N</text>
+                                    
+                                    <!-- FD Product to Product Term Profile (1:N) -->
+                                    <line class="relationship-line" x1="550" y1="250" x2="550" y2="350"/>
+                                    <text class="relationship-text" x="560" y="300" text-anchor="middle">1:N</text>
+                                    
+                                    <!-- FD Product to Rate Matrix (1:N) -->
+                                    <line class="relationship-line" x1="650" y1="200" x2="850" y2="400"/>
+                                    <text class="relationship-text" x="750" y="300" text-anchor="middle">1:N</text>
+                                    
+                                    <!-- FD Product to Business Rule (1:N) -->
+                                    <line class="relationship-line" x1="550" y1="250" x2="550" y2="550"/>
+                                    <text class="relationship-text" x="560" y="400" text-anchor="middle">1:N</text>
+
+                                    <!-- Legend -->
+                                    <rect x="50" y="700" width="15" height="15" fill="#667eea"/>
+                                    <text x="70" y="712" font-family="Arial" font-size="12" fill="#212529">Entity</text>
+                                    
+                                    <rect x="150" y="700" width="15" height="15" fill="#e9ecef"/>
+                                    <text x="170" y="712" font-family="Arial" font-size="12" fill="#212529">Attribute</text>
+                                    
+                                    <line x1="250" y1="707" x2="280" y2="707" stroke="#28a745" stroke-width="2"/>
+                                    <text x="285" y="712" font-family="Arial" font-size="12" fill="#212529">Relationship</text>
+                                    
+                                    <text x="50" y="750" font-family="Arial" font-size="11" fill="#6c757d">PK = Primary Key, FK = Foreign Key</text>
+                                </svg>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h6>Database Relationships Summary:</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-user text-primary"></i> <strong>Users</strong> can have multiple Fixed Deposits and Audit Logs</li>
+                                    <li><i class="fas fa-box text-success"></i> <strong>FD Products</strong> can have multiple Fixed Deposits, Term Profiles, Rate Matrices, and Business Rules</li>
+                                    <li><i class="fas fa-piggy-bank text-warning"></i> <strong>Fixed Deposits</strong> belong to one User and one FD Product</li>
+                                    <li><i class="fas fa-history text-info"></i> <strong>Audit Logs</strong> track all user actions across the system</li>
+                                    <li><i class="fas fa-chart-line text-secondary"></i> <strong>Term Profiles, Rate Matrices, Business Rules</strong> provide flexible product configuration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -689,6 +867,9 @@
                     break;
                 case 'audit-logs':
                     loadAuditLogsData();
+                    break;
+                case 'er-diagram':
+                    // No additional data loading needed for ER diagram
                     break;
             }
         }

@@ -466,6 +466,8 @@
             <li><a href="javascript:void(0)" onclick="loadSection('analytics')"><i class="fas fa-chart-line"></i> Analytics</a></li>
             <li><a href="javascript:void(0)" onclick="loadSection('reports')"><i class="fas fa-file-alt"></i> Reports</a></li>
             <li><a href="javascript:void(0)" onclick="loadSection('timetravel')"><i class="fas fa-clock"></i> Time Travel</a></li>
+            <li><a href="javascript:void(0)" onclick="loadSection('batch')"><i class="fas fa-sync"></i> Batch Processing</a></li>
+            <li><a href="javascript:void(0)" onclick="showERDiagram()"><i class="fas fa-project-diagram"></i> ER Diagram</a></li>
             <li><a href="/fd-simulator/swagger-ui/index.html" target="_blank"><i class="fas fa-cog"></i> API Docs</a></li>
         </ul>
     </div>
@@ -719,6 +721,12 @@
             if (routes[section]) {
                 window.location.href = routes[section];
             }
+        }
+        
+        function showERDiagram() {
+            // Open ER diagram in new window
+            const erDiagramUrl = '/fd-simulator/er-diagram';
+            window.open(erDiagramUrl, '_blank', 'width=1200,height=800');
         }
 
         // Load data on page load

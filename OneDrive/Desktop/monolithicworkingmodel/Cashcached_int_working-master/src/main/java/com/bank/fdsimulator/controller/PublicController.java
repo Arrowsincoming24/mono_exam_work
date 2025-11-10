@@ -1,6 +1,7 @@
 package com.bank.fdsimulator.controller;
 
 import com.bank.fdsimulator.dto.FdCreateRequest;
+import com.bank.fdsimulator.entity.Currency;
 import com.bank.fdsimulator.service.FdProductService;
 import com.bank.fdsimulator.service.FixedDepositService;
 import jakarta.annotation.PostConstruct;
@@ -80,13 +81,18 @@ public class PublicController {
             BigDecimal interestAmount = fdService.calculateInterest(principalAmount, interestRate, tenureInMonths);
             BigDecimal maturityAmount = fdService.calculateMaturityAmount(principalAmount, interestRate, tenureInMonths);
             
+            // Get currency for proper decimal formatting
+            Currency currency = Currency.fromCode(request.getCurrency());
+            
             Map<String, Object> result = new HashMap<>();
-            result.put("principalAmount", principalAmount);
-            result.put("interestRate", interestRate);
+            // Format amounts based on currency (KWD=3, USD/INR=2, JPY=0)
+            result.put("principalAmount", currency.formatAmount(principalAmount));
+            result.put("interestRate", interestRate.setScale(2, java.math.RoundingMode.HALF_UP));
             result.put("tenureInMonths", tenureInMonths);
-            result.put("interestAmount", interestAmount);
-            result.put("maturityAmount", maturityAmount);
-            result.put("currency", request.getCurrency());
+            result.put("interestAmount", currency.formatAmount(interestAmount));
+            result.put("maturityAmount", currency.formatAmount(maturityAmount));
+            result.put("currency", currency.getCode());
+            result.put("currencySymbol", currency.getSymbol());
             
             logger.info("✅ Calculate successful: maturity={}", maturityAmount);
             return ResponseEntity.ok(result);

@@ -62,9 +62,10 @@ spring:
           starttls:
             enable: true
 
-# Redis Configuration
+# Redis Configuration (optional - uses in-memory cache if disabled)
   data:
     redis:
+      enabled: false  # Set to true if Redis is installed
       host: localhost
       port: 6379
       timeout: 60000ms
@@ -75,9 +76,7 @@ spring:
           min-idle: 0
           max-wait: -1ms
   cache:
-    type: redis
-    redis:
-      time-to-live: 3600000 # 1 hour in milliseconds
+    type: simple  # Uses in-memory cache (change to 'redis' when enabled)
 
 # JWT Configuration
 jwt:

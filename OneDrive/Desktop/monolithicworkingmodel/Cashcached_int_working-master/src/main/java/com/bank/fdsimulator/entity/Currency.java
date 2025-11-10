@@ -1,9 +1,13 @@
 package com.bank.fdsimulator.entity;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public enum Currency {
     USD("USD", "$", 2, "US Dollar"),
     INR("INR", "₹", 2, "Indian Rupee"),
-    KWD("KWD", "د.ك", 3, "Kuwaiti Dinar");
+    KWD("KWD", "د.ك", 3, "Kuwaiti Dinar"),
+    JPY("JPY", "¥", 0, "Japanese Yen");
     
     private final String code;
     private final String symbol;
@@ -31,6 +35,16 @@ public enum Currency {
     
     public String getDescription() {
         return description;
+    }
+    
+    /**
+     * Format a BigDecimal amount according to this currency's decimal places
+     */
+    public BigDecimal formatAmount(BigDecimal amount) {
+        if (amount == null) {
+            return BigDecimal.ZERO.setScale(decimalPlaces, RoundingMode.HALF_UP);
+        }
+        return amount.setScale(decimalPlaces, RoundingMode.HALF_UP);
     }
     
     public static Currency fromCode(String code) {

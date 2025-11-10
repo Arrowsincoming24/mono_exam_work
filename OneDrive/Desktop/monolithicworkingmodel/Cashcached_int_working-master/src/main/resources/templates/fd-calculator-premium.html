@@ -78,11 +78,11 @@
     <div class="particles" id="particles"></div>
     
     <div class="container">
-        <button class="btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> Back to Home</button>
+        <button class="btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> <span id="back-text">Back to Home</span></button>
         
         <div class="header">
-            <h1><i class="fas fa-calculator"></i> FD Calculator</h1>
-            <p>Calculate your Fixed Deposit returns with precision</p>
+            <h1><i class="fas fa-calculator"></i> <span id="page-title">FD Calculator</span></h1>
+            <p id="page-subtitle">Calculate your Fixed Deposit returns with precision</p>
         </div>
         
         <div class="controls">
@@ -170,8 +170,40 @@
         let currentCurr = 'USD';
         
         const translations = {
-            en: { input: 'Input Details', product: 'Select FD Product', amount: 'Principal Amount', tenure: 'Tenure (Months)', months: 'months', rate: 'Interest Rate (%)', calc: 'Calculate Returns', results: 'Your Returns', principal: 'Principal Amount', interest: 'Interest Earned', maturity: 'Maturity Amount', date: 'Maturity Date' },
-            ja: { input: '入力詳細', product: 'FD商品を選択', amount: '元本金額', tenure: '期間（月）', months: 'ヶ月', rate: '金利 (%)', calc: 'リターンを計算', results: 'あなたのリターン', principal: '元本', interest: '利息', maturity: '満期金額', date: '満期日' }
+            en: { 
+                title: 'FD Calculator',
+                subtitle: 'Calculate your Fixed Deposit returns with precision',
+                backHome: 'Back to Home',
+                input: 'Input Details', 
+                product: 'Select FD Product', 
+                amount: 'Principal Amount', 
+                tenure: 'Tenure (Months)', 
+                months: 'months', 
+                rate: 'Interest Rate (%)', 
+                calc: 'Calculate Returns', 
+                results: 'Your Returns', 
+                principal: 'Principal Amount', 
+                interest: 'Interest Earned', 
+                maturity: 'Maturity Amount', 
+                date: 'Maturity Date' 
+            },
+            ja: { 
+                title: 'FD計算機',
+                subtitle: '定期預金のリターンを正確に計算',
+                backHome: 'ホームに戻る',
+                input: '入力詳細', 
+                product: 'FD商品を選択', 
+                amount: '元本金額', 
+                tenure: '期間（月）', 
+                months: 'ヶ月', 
+                rate: '金利 (%)', 
+                calc: 'リターンを計算', 
+                results: 'あなたのリターン', 
+                principal: '元本', 
+                interest: '利息', 
+                maturity: '満期金額', 
+                date: '満期日' 
+            }
         };
         
         const currSymbols = { USD: '$', INR: '₹', KWD: 'د.ك' };
@@ -181,6 +213,15 @@
             document.querySelectorAll('[id^="lang-"]').forEach(b => b.classList.remove('active'));
             document.getElementById('lang-' + lang).classList.add('active');
             const t = translations[lang];
+            
+            // Update page title and subtitle
+            document.getElementById('page-title').textContent = t.title;
+            document.getElementById('page-subtitle').textContent = t.subtitle;
+            
+            // Update back button text
+            document.getElementById('back-text').textContent = t.backHome;
+            
+            // Update other elements
             Object.keys(t).forEach(k => { const el = document.getElementById('txt-' + k); if(el) el.textContent = t[k]; });
         }
         

@@ -221,17 +221,31 @@
             top: 20px;
             right: 140px;
             z-index: 1000;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            border: 2px solid #667eea;
         }
         
         .language-currency-selector .form-select {
             border-radius: 10px;
             border: 2px solid #e2e8f0;
             transition: all 0.3s ease;
+            background: white;
+            font-weight: 600;
+            padding: 6px 12px;
+            min-width: 110px;
         }
         
         .language-currency-selector .form-select:focus {
             border-color: #667eea;
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .language-currency-selector .btn-group {
+            gap: 8px;
+            display: flex;
         }
         
         .fd-calculator {
@@ -334,6 +348,7 @@
                             <option value="USD">USD ($)</option>
                             <option value="INR">INR (₹)</option>
                             <option value="KWD">KWD (د.ك)</option>
+                            <option value="JPY">JPY (¥)</option>
                         </select>
                     </div>
                 </div>

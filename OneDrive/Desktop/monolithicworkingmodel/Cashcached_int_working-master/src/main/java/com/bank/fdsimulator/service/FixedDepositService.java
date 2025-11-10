@@ -7,6 +7,8 @@ import com.bank.fdsimulator.entity.FixedDeposit;
 import com.bank.fdsimulator.entity.User;
 import com.bank.fdsimulator.repository.FixedDepositRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +31,7 @@ public class FixedDepositService {
     @Autowired
     private SmsService smsService;
     
+    @CacheEvict(value = "fixedDeposits", allEntries = true)
     public FixedDeposit createFixedDeposit(User user, BigDecimal principalAmount, 
                                          BigDecimal interestRate, Integer tenureInMonths, Currency currency) {
         FixedDeposit fd = new FixedDeposit(user, principalAmount, interestRate, tenureInMonths, FdStatus.ACTIVE);
@@ -57,6 +60,7 @@ public class FixedDepositService {
         return savedFd;
     }
     
+    @Cacheable(value = "fixedDeposits", key = "'user_' + #user.id")
     public List<FixedDeposit> getFixedDepositsByUser(User user) {
         return fdRepository.findByUser(user);
     }
@@ -73,11 +77,13 @@ public class FixedDepositService {
         return fdRepository.findByStatus(status);
     }
     
+    @Cacheable(value = "fixedDeposits", key = "'fd_' + #id")
     public FixedDeposit getFixedDepositById(Long id) {
         return fdRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Fixed Deposit not found"));
     }
     
+    @CacheEvict(value = "fixedDeposits", allEntries = true)
     public FixedDeposit updateFixedDepositStatus(Long id, FdStatus newStatus, User user) {
         FixedDeposit fd = getFixedDepositById(id);
         FdStatus oldStatus = fd.getStatus();
@@ -92,6 +98,7 @@ public class FixedDepositService {
         return updatedFd;
     }
     
+    @CacheEvict(value = "fixedDeposits", allEntries = true)
     public void closeFixedDeposit(Long id, User user) {
         FixedDeposit fd = getFixedDepositById(id);
         

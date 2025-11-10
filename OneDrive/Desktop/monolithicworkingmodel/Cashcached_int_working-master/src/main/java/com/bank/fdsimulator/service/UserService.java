@@ -4,6 +4,8 @@ import com.bank.fdsimulator.entity.Role;
 import com.bank.fdsimulator.entity.User;
 import com.bank.fdsimulator.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,6 +30,7 @@ public class UserService implements UserDetailsService {
     @Autowired
     private AuditService auditService;
     
+    @CacheEvict(value = "customers", allEntries = true)
     public User createUser(User user, PasswordEncoder passwordEncoder) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = userRepository.save(user);
@@ -35,6 +38,7 @@ public class UserService implements UserDetailsService {
         return savedUser;
     }
     
+    @CacheEvict(value = "customers", allEntries = true)
     public User updateUser(User user) {
         User existingUser = userRepository.findById(user.getId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -56,10 +60,12 @@ public class UserService implements UserDetailsService {
         userRepository.deleteById(userId);
     }
     
+    @Cacheable(value = "customers", key = "'username_' + #username")
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsername(username);
     }
     
+    @Cacheable(value = "customers", key = "'email_' + #email")
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(email);
     }
@@ -96,6 +102,7 @@ public class UserService implements UserDetailsService {
         return userRepository.existsByPhoneNumber(phoneNumber);
     }
     
+    @Cacheable(value = "customers", key = "'id_' + #id")
     public User findById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
